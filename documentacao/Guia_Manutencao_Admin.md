@@ -1,45 +1,27 @@
-# 🛠️ Guia de Manutenção: GAB-Bot
+# Guia de manutenção do GAB-Bot
 
-Este documento contém as informações técnicas para você gerenciar o bot.
+## Infraestrutura
 
-## 🏠 Hospedagem
-O bot está hospedado **localmente** na sua máquina no diretório:
-`~/.ssh/gab_bot/`
+O deploy do repositório usa Docker e Fly.io. O `fly.toml` configura `DB_PATH=/data/rpg_bot.db` e monta o volume persistente `rpg_data` em `/data`. O workflow `.github/workflows/fly-deploy.yml` publica a aplicação ao enviar alterações para `main` ou `master`.
 
-## 🏗️ Explicação da Infraestrutura
-- **Hospedagem Local:** O bot roda como um processo de segundo plano no seu Linux. Enquanto o script estiver ativo, o bot está online.
-- **Banco de Dados (SQLite):** Utilizamos o SQLite para persistência. Diferente de bancos complexos, ele salva tudo em um único arquivo (`rpg_bot.db`), facilitando backups e portabilidade.
-- **Segurança (.env):** O Token do Discord é mantido fora do código principal, isolado no arquivo `.env`, seguindo padrões de segurança de desenvolvimento.
+Configure os segredos fora do código:
 
-## 🧠 Arquitetura da Aplicação
-A aplicação foi construída de forma modular em Python:
-1. **`bot.py` (O Coração):** Gerencia a conexão com o Discord, interpreta comandos e organiza as respostas.
-2. **`dice_logic.py` (O Motor):** Processa as rolagens. Ele usa Regex (Expressões Regulares) para identificar dados (ex: `1d20`) e substitui atributos (ex: `for`) pelos modificadores calculados.
-3. **`db_manager.py` (O Gerente):** Cuida exclusivamente da leitura e escrita no banco de dados, além de calcular os modificadores de D&D 5e: `(valor - 10) // 2`.
+- `DISCORD_TOKEN` como secret da aplicação no Fly.io.
+- `FLY_API_TOKEN` como secret do GitHub Actions para o deploy.
 
-## ⚙️ Estrutura de Arquivos
-- `bot.py`: Código principal (Comandos do Discord).
-- `db_manager.py`: Gerenciamento do banco de dados SQLite.
-- `dice_logic.py`: Lógica de processamento de dados e modificadores.
-- `.env`: Contém o seu **TOKEN** (chave secreta). **Nunca compartilhe este arquivo!**
-- `rpg_bot.db`: Arquivo que armazena as fichas de todos os jogadores.
+Não coloque tokens no `fly.toml`, no repositório ou em mensagens de log. O `.env` local e arquivos `.db` estão ignorados pelo Git.
 
-## 🚀 Como Ligar o Bot
-Sempre que quiser usar o bot, abra o terminal e rode:
-```bash
-cd ~/.ssh/
-python3 gab_bot/bot.py
-```
+## Banco e migração
 
-## 🛠️ Manutenção Local
-1. **Mudar Prefixo:** Edite a linha `command_prefix='-gab-'` no arquivo `bot.py`.
-2. **Atualizar Dependências:** Caso mude de computador, rode `pip install -r requirements.txt`.
-3. **Backup de Dados:** Para salvar as fichas dos jogadores, basta fazer uma cópia do arquivo `rpg_bot.db`.
+O SQLite guarda as fichas em `character_sheets`, a seleção ativa em `active_sheets`, perícias em `sheet_skills` e magias em `sheet_spells`. Ao iniciar, `db_manager.init_db()` cria as tabelas novas e copia as fichas da tabela antiga `characters`, preservando atributos e HP e selecionando a ficha migrada. A tabela antiga não é removida.
 
-## 🆘 Troubleshooting (Problemas Comuns)
-- **Bot não responde:** Verifique se o comando `python3` ainda está rodando no terminal.
-- **Erro de Privileged Intents:** Certifique-se que o "Message Content Intent" está ligado no Discord Developer Portal.
-- **Erro de Módulo não encontrado:** Rode `pip install discord.py python-dotenv`.
+No Fly.io, mantenha o volume persistente montado em `/data`; não remova o volume `rpg_data`, pois ele contém as fichas dos jogadores.
 
----
-*Documentação gerada automaticamente pelo Gemini CLI.*
+## Código
+
+- `bot.py`: conexão Discord e comandos.
+- `db_manager.py`: operações SQLite, migração e validação dos campos.
+- `dice_logic.py`: interpretação e cálculo de rolagens.
+- `documentacao/Guia_do_Jogador.md`: comandos disponíveis.
+
+O prefixo atual é `apk `. Os comandos `set`, `hp`, `roll` e `sheet` usam a ficha ativa do jogador.

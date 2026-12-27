@@ -12,7 +12,7 @@ O projeto nasceu da necessidade de simplificar as sessões de RPG, permitindo qu
 ## ✨ Funcionalidades
 
 - **🎲 Rolagens Inteligentes:** Suporte para dados (ex: `1d20+5`) e integração automática com atributos da ficha (ex: `d20+for`).
-- **📝 Ficha de Personagem:** Armazenamento persistente de atributos (FOR, DES, CON, INT, SAB, CAR).
+- **📝 Fichas de Personagem:** Várias fichas por jogador, com seleção da ficha ativa, atributos, HP, perícias e magias de nível 0 a 9.
 - **❤️ Gestão de HP:** Controle dinâmico de vida máxima, dano e cura.
 - **📦 Banco de Dados:** Utiliza SQLite para garantir que os dados dos jogadores não sejam perdidos após reinicializações.
 - **🛡️ Segurança:** Configuração via variáveis de ambiente (`.env`).
@@ -72,6 +72,10 @@ O prefixo padrão é `apk`.
 | `set` | Define valor de um atributo | `apk set for 16` |
 | `hp` | Ajusta vida (cura ou dano) | `apk hp -10` |
 | `sheet` | Mostra a ficha completa | `apk sheet` |
+| `fichas` | Lista suas fichas e mostra qual está ativa | `apk fichas` |
+| `ficha` | Cria, seleciona, renomeia ou remove ficha | `apk ficha criar Dustin` |
+| `pericia` | Gerencia perícias da ficha ativa | `apk pericia adicionar Atletismo 5` |
+| `magia` | Gerencia magias por nível de 0 a 9 | `apk magia adicionar 3 Bola de Fogo` |
 
 *Para mais detalhes, consulte o [Guia do Jogador](documentacao/Guia_do_Jogador.md).*
 

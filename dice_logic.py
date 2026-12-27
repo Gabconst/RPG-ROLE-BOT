@@ -9,20 +9,23 @@ def roll_dice(expression: str, character: Optional[tuple] = None) -> Tuple[Optio
     
     Args:
         expression: The dice expression string.
-        character: Optional database tuple representing the character.
+        character: Optional database tuple representing the active character.
         
     Returns:
         A tuple of (rolled_details_string, total_result) or (None, error_message).
     """
     mods: Dict[str, int] = {}
     if character:
+        # Fichas atuais incluem id, dono, nome e estado ativo antes dos atributos.
+        # Aceita também a tupla legada utilizada por integrações anteriores.
+        offset = 2 if len(character) >= 12 else 0
         mods = {
-            'for': (character[2] - 10) // 2,
-            'des': (character[3] - 10) // 2,
-            'con': (character[4] - 10) // 2,
-            'int': (character[5] - 10) // 2,
-            'sab': (character[6] - 10) // 2,
-            'car': (character[7] - 10) // 2,
+            'for': (character[2 + offset] - 10) // 2,
+            'des': (character[3 + offset] - 10) // 2,
+            'con': (character[4 + offset] - 10) // 2,
+            'int': (character[5 + offset] - 10) // 2,
+            'sab': (character[6 + offset] - 10) // 2,
+            'car': (character[7 + offset] - 10) // 2,
         }
 
     # Normalize expression
