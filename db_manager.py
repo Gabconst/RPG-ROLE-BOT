@@ -29,6 +29,7 @@ def init_db() -> None:
                 charisma INTEGER NOT NULL DEFAULT 10,
                 hp_max INTEGER NOT NULL DEFAULT 10,
                 hp_current INTEGER NOT NULL DEFAULT 10,
+                level INTEGER NOT NULL DEFAULT 1,
                 legacy_user_id INTEGER UNIQUE,
                 UNIQUE(owner_id, name)
             )
@@ -65,6 +66,10 @@ def init_db() -> None:
         skill_columns = {row[1] for row in conn.execute('PRAGMA table_info(sheet_skills)')}
         if 'bonus' not in skill_columns:
             conn.execute('ALTER TABLE sheet_skills ADD COLUMN bonus INTEGER NOT NULL DEFAULT 0')
+
+        sheet_columns = {row[1] for row in conn.execute('PRAGMA table_info(character_sheets)')}
+        if 'level' not in sheet_columns:
+            conn.execute('ALTER TABLE character_sheets ADD COLUMN level INTEGER NOT NULL DEFAULT 1')
 
         # A tabela antiga continua intacta; legacy_user_id torna a cópia idempotente.
         legacy_exists = conn.execute(
@@ -129,7 +134,7 @@ def get_active_character(user_id: int):
         row = conn.execute(
             'SELECT s.sheet_id, s.owner_id, s.name, 1, s.strength, s.dexterity, '
             's.constitution, s.intelligence, s.wisdom, '
-            's.charisma, s.hp_max, s.hp_current '
+            's.charisma, s.hp_max, s.hp_current, s.level '
             'FROM character_sheets s JOIN active_sheets a ON a.sheet_id = s.sheet_id '
             'WHERE a.owner_id = ?', (user_id,),
         ).fetchone()
@@ -290,7 +295,7 @@ def move_spell(sheet_id: int, old_level: int, new_level: int, name: str) -> bool
 def update_character(user_id: int, field: str, value: Any) -> None:
     """Atualiza um campo permitido na ficha ativa, criando-a se necessário."""
     allowed = {'strength', 'dexterity', 'constitution', 'intelligence', 'wisdom',
-               'charisma', 'hp_max', 'hp_current'}
+               'charisma', 'hp_max', 'hp_current', 'level'}
     if field not in allowed:
         raise ValueError('Campo de ficha inválido.')
     with _connect() as conn:
@@ -423,3 +428,10 @@ def delete_sheet(user_id: int, name: str) -> bool:
 def get_modifier(value: int) -> int:
     """Calcula o modificador de atributo de D&D 5e."""
     return (value - 10) // 2
+
+
+def get_proficiency_bonus(level: int) -> int:
+    """Retorna o bônus de proficiência de D&D 5e para níveis de 1 a 20."""
+    if not 1 <= level <= 20:
+        raise ValueError('O nível deve estar entre 1 e 20.')
+    return min(6, 2 + (level - 1) // 4)

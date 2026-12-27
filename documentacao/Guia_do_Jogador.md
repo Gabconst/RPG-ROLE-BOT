@@ -16,9 +16,20 @@ Os comandos antigos `apk set`, `apk hp`, `apk roll` e a rolagem direta continuam
 ## Atributos e HP
 
 - `apk set for 16` — define FOR. Atributos aceitos: `for`, `des`, `con`, `int`, `sab`, `car`.
+- `apk set level 5` — define o nível do personagem (1 a 20). `apk set lvl 5` também funciona.
 - `apk set hp 40` — define HP máximo e HP atual.
 - `apk hp -10` — recebe 10 de dano.
 - `apk hp 5` — recupera 5 de HP.
+
+A ficha mostra o bônus de proficiência calculado pelo nível. Use `prof` em uma rolagem para somá-lo.
+
+| Nível | Proficiência |
+|---|---:|
+| 1–4 | +2 |
+| 5–8 | +3 |
+| 9–12 | +4 |
+| 13–16 | +5 |
+| 17–20 | +6 |
 
 ## Perícias
 
@@ -50,5 +61,10 @@ Também são aceitos os nomes em inglês `spell`, `add`, `list`, `remove`, `rena
 
 - `apk d20+for` — atalho direto.
 - `apk roll 2d10+5` — comando explícito.
+- `apk adv d20+for` — rola dois d20, mantém o maior e soma FOR. Também funciona com `apk adv 2d20+for`.
+- `apk roll 2d20+for` — atalho equivalente, mantém o maior d20. Para somar dois d20, use `apk roll d20+d20+for`.
+- `apk roll 2d8+for+int` — soma todos os dados e modificadores informados.
+- `apk roll 50d8+for` — suporta grandes quantidades de dados.
+- `apk roll d50+5`, `apk roll d100+prof` — aceita diferentes quantidades de lados e bônus numéricos.
 
-Os modificadores da ficha ativa são aplicados quando a expressão usa `for`, `des`, `con`, `int`, `sab` ou `car`.
+As expressões podem combinar dados, bônus numéricos, atributos e `prof`. A resposta mostra cada dado rolado individualmente, separa os bônus e o total, e não exibe a expressão aritmética intermediária. Rolagens longas são divididas em mensagens. Por segurança, cada rolagem aceita até 10.000 dados e dados de até 1.000.000.000 lados.

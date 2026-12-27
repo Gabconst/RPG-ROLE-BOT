@@ -231,13 +231,27 @@ async def spell_move(ctx, old_level: int, new_level: int, *, name: str):
     await ctx.send('✅ Nível da magia atualizado.' if moved else '❌ Magia não encontrada nesse nível.')
 
 # --- Comandos Existentes (Atualizados) ---
+async def send_roll_result(destination, character, details, total, advantage=False):
+    mode = ' com vantagem' if advantage else ''
+    await destination.send(f'🎲 **{character[2]}** rolou{mode}.')
+    await send_text_chunks(destination, f'{details}\n**Total: {total}**')
+
 @bot.command(name='roll')
 async def roll(ctx, *, expression: str):
     char = db_manager.get_active_character(ctx.author.id)
     rolled, total = dice_logic.roll_dice(expression, char)
 
     if rolled:
-        await ctx.send(f'🎲 **{char[2]}** rolou: `{expression}`\nResultados: `{rolled}`\n**Total: {total}**')
+        await send_roll_result(ctx, char, rolled, total)
+    else:
+        await ctx.send(f'❌ Erro na rolagem: {total}')
+
+@bot.command(name='adv', aliases=['vantagem'])
+async def roll_with_advantage(ctx, *, expression: str):
+    char = db_manager.get_active_character(ctx.author.id)
+    rolled, total = dice_logic.roll_dice(expression, char, advantage=True)
+    if rolled:
+        await send_roll_result(ctx, char, rolled, total, advantage=True)
     else:
         await ctx.send(f'❌ Erro na rolagem: {total}')
 
@@ -250,17 +264,26 @@ async def set_attr(ctx, attr: str, value: int):
         'int': 'intelligence',
         'sab': 'wisdom',
         'car': 'charisma',
-        'hp': 'hp_max'
+        'hp': 'hp_max',
+        'level': 'level',
+        'lvl': 'level',
     }
 
     attr = attr.lower()
     if attr in valid_attrs:
+        if valid_attrs[attr] == 'level' and not 1 <= value <= 20:
+            await ctx.send('❌ O nível do personagem deve estar entre 1 e 20.')
+            return
         db_manager.update_active_character(ctx.author.id, valid_attrs[attr], value)
         if attr == 'hp':
             db_manager.update_active_character(ctx.author.id, 'hp_current', value)
 
         char = db_manager.get_active_character(ctx.author.id)
-        await ctx.send(f'✅ **{attr.upper()}** definido para **{value}** na ficha **{char[2]}**.')
+        if valid_attrs[attr] == 'level':
+            bonus = db_manager.get_proficiency_bonus(value)
+            await ctx.send(f'✅ Nível da ficha **{char[2]}** definido para **{value}**. Proficiência: **{bonus:+}**.')
+        else:
+            await ctx.send(f'✅ **{attr.upper()}** definido para **{value}** na ficha **{char[2]}**.')
     else:
         await ctx.send(f'❌ Atributo inválido. Use: {", ".join(valid_attrs.keys())}')
 
@@ -295,6 +318,11 @@ async def show_sheet(ctx):
     embed.add_field(name="🧘 SAB", value=f"{char[8]} ({db_manager.get_modifier(char[8]):+})", inline=True)
     embed.add_field(name="✨ CAR", value=f"{char[9]} ({db_manager.get_modifier(char[9]):+})", inline=True)
     embed.add_field(name="❤️ HP", value=f"{char[11]}/{char[10]}", inline=False)
+    embed.add_field(
+        name="🎖️ Nível / Proficiência",
+        value=f"Nível {char[12]} · Proficiência {db_manager.get_proficiency_bonus(char[12]):+}",
+        inline=False,
+    )
 
     await ctx.send(embed=embed)
     skill_lines = [f'• {name}: {bonus:+}' for name, bonus in skills]
@@ -323,7 +351,7 @@ async def on_message(message):
             char = db_manager.get_active_character(message.author.id)
             rolled, total = dice_logic.roll_dice(expression, char)
             if rolled:
-                await message.channel.send(f'🎲 **{char[2]}** rolou: `{expression}`\nResultados: `{rolled}`\n**Total: {total}**')
+                await send_roll_result(message.channel, char, rolled, total)
                 return
 
 if __name__ == '__main__':

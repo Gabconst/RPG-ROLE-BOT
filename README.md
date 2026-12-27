@@ -69,6 +69,7 @@ O prefixo padrão é `apk`.
 | Comando | Descrição | Exemplo |
 | :--- | :--- | :--- |
 | `roll` | Rola dados (suporta atributos) | `apk roll d20+for` ou `apk d20+for` |
+| `adv` | Rola com vantagem, mantendo o maior d20 | `apk adv d20+for` |
 | `set` | Define valor de um atributo | `apk set for 16` |
 | `hp` | Ajusta vida (cura ou dano) | `apk hp -10` |
 | `sheet` | Mostra a ficha completa | `apk sheet` |
@@ -76,6 +77,8 @@ O prefixo padrão é `apk`.
 | `ficha` | Cria, seleciona, renomeia ou remove ficha | `apk ficha criar Dustin` |
 | `pericia` | Gerencia perícias da ficha ativa | `apk pericia adicionar Atletismo 5` |
 | `magia` | Gerencia magias por nível de 0 a 9 | `apk magia adicionar 3 Bola de Fogo` |
+
+Defina o nível com `apk set level 5` para calcular proficiência; use `prof` nas rolagens, por exemplo `apk roll d20+for+prof`.
 
 *Para mais detalhes, consulte o [Guia do Jogador](documentacao/Guia_do_Jogador.md).*
 
