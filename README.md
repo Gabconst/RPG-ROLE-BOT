@@ -78,9 +78,72 @@ O prefixo padrão é `apk`.
 | `pericia` | Gerencia perícias da ficha ativa | `apk pericia adicionar Atletismo 5` |
 | `magia` | Gerencia magias por nível de 0 a 9 | `apk magia adicionar 3 Bola de Fogo` |
 
-Defina o nível com `apk set level 5` para calcular proficiência; use `prof` nas rolagens, por exemplo `apk roll d20+for+prof`.
+### Referência rápida
 
-*Para mais detalhes, consulte o [Guia do Jogador](documentacao/Guia_do_Jogador.md).*
+**Ficha e seleção**
+
+```text
+apk ficha criar Dustin Roins
+apk fichas
+apk ficha usar Dustin Roins
+apk ficha renomear Dustin Roins | Dustin
+apk ficha remover Dustin
+apk sheet
+```
+
+**Atributos, nível e HP**
+
+```text
+apk set for 18
+apk set des 14
+apk set con 16
+apk set int 12
+apk set sab 10
+apk set car 8
+apk set level 5
+apk set hp 30
+apk hp -5
+apk hp 8
+```
+
+`apk set level` aceita níveis de 1 a 20. O nível determina proficiência: 1–4 +2, 5–8 +3, 9–12 +4, 13–16 +5 e 17–20 +6. Use `prof` para somar esse bônus em uma rolagem.
+
+**Perícias**
+
+```text
+apk pericia adicionar Atletismo 5
+apk pericia editar Atletismo 7
+apk pericia listar
+apk pericia renomear Atletismo | Escalada
+apk pericia remover Escalada
+```
+
+**Magias**
+
+```text
+apk magia adicionar 0 Luz
+apk magia adicionar 3 Bola de Fogo
+apk magia listar
+apk magia renomear Bola de Fogo | Relâmpago
+apk magia mover 3 4 Relâmpago
+apk magia remover 4 Relâmpago
+```
+
+**Rolagens**
+
+```text
+apk roll d20+for
+apk d20+for
+apk roll 2d8+for+int
+apk roll 50d4
+apk roll d100+prof
+apk adv d20+for+prof
+apk 2d20+for
+```
+
+Vantagem mantém o maior de dois d20. Use `d20+d20` para somar dois d20. As rolagens mostram cada dado individualmente, os bônus e o total; expressões longas podem aparecer em mensagens separadas.
+
+*Para instruções detalhadas, consulte o [Guia do Jogador](documentacao/Guia_do_Jogador.md).*
 
 ## 📄 Licença
 Este projeto está sob a licença MIT. Veja o arquivo [LICENSE](LICENSE) para detalhes.
