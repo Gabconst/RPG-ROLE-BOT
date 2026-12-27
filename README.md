@@ -64,14 +64,14 @@ O projeto nasceu da necessidade de simplificar as sessões de RPG, permitindo qu
 
 ## 🎮 Comandos Principais
 
-O prefixo padrão é `-gab-`.
+O prefixo padrão é `apk`.
 
 | Comando | Descrição | Exemplo |
 | :--- | :--- | :--- |
-| `roll` | Rola dados (suporta atributos) | `-gab-roll d20+for` |
-| `set` | Define valor de um atributo | `-gab-set for 16` |
-| `hp` | Ajusta vida (cura ou dano) | `-gab-hp -10` |
-| `sheet` | Mostra a ficha completa | `-gab-sheet` |
+| `roll` | Rola dados (suporta atributos) | `apk roll d20+for` ou `apk d20+for` |
+| `set` | Define valor de um atributo | `apk set for 16` |
+| `hp` | Ajusta vida (cura ou dano) | `apk hp -10` |
+| `sheet` | Mostra a ficha completa | `apk sheet` |
 
 *Para mais detalhes, consulte o [Guia do Jogador](documentacao/Guia_do_Jogador.md).*
 

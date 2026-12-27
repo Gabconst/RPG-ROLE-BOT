@@ -11,7 +11,7 @@ TOKEN = os.getenv('DISCORD_TOKEN')
 intents = discord.Intents.default()
 intents.message_content = True
 
-bot = commands.Bot(command_prefix='-gab-', intents=intents)
+bot = commands.Bot(command_prefix='apk ', intents=intents)
 
 @bot.event
 async def on_ready():
@@ -53,7 +53,7 @@ async def set_attr(ctx, attr: str, value: int):
 async def adjust_hp(ctx, delta: int):
     char = db_manager.get_character(ctx.author.id)
     if not char:
-        await ctx.send('❌ Você não tem uma ficha criada. Use `-gab-set hp 10` primeiro.')
+        await ctx.send('❌ Você não tem uma ficha criada. Use `apk set hp 10` primeiro.')
         return
     
     current_hp = char[9]
@@ -74,7 +74,7 @@ async def adjust_hp(ctx, delta: int):
 async def show_sheet(ctx):
     char = db_manager.get_character(ctx.author.id)
     if not char:
-        await ctx.send('❌ Você não tem uma ficha criada. Use `-gab-set` para começar.')
+        await ctx.send('❌ Você não tem uma ficha criada. Use `apk set` para começar.')
         return
     
     embed = discord.Embed(title=f"Ficha de RPG - {ctx.author.display_name}", color=discord.Color.blue())
@@ -88,21 +88,23 @@ async def show_sheet(ctx):
     
     await ctx.send(embed=embed)
 
-# Atalho para rolagem direta se não encontrar comando
+# Atalho para rolagem direta se não encontrar comando (ex: apk d20+for)
 @bot.event
 async def on_message(message):
     if message.author == bot.user:
         return
 
-    if message.content.startswith('-gab-'):
-        # Process commands first
+    content = message.content.strip()
+    if content.lower().startswith('apk'):
+        # Process commands first (e.g. apk set, apk roll, apk sheet, apk hp)
         ctx = await bot.get_context(message)
         if ctx.command:
             await bot.invoke(ctx)
             return
 
-        # If not a command, try to roll as a dice expression
-        expression = message.content.replace('-gab-', '').strip()
+        # If not a registered command, try to roll as a direct dice expression (e.g. apk d20+for)
+        # Remove 'apk' prefix (case-insensitive)
+        expression = content[3:].strip()
         if expression:
             char = db_manager.get_character(message.author.id)
             rolled, total = dice_logic.roll_dice(expression, char)

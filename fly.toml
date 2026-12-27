@@ -1,0 +1,20 @@
+# fly.toml app configuration file generated for rpg-role-bot on 2026-12-26T22:28:41-03:00
+#
+# See https://docs.fly.io/reference/configuration for information about how to use this file.
+#
+
+app = 'rpg-role-bot'
+primary_region = 'sjc'
+
+[build]
+[env]
+  DB_PATH = '/data/rpg_bot.db'
+
+[[mounts]]
+  source = 'rpg_data'
+  destination = '/data'
+
+[[vm]]
+  memory = '1gb'
+  cpu_kind = 'shared'
+  cpus = 1

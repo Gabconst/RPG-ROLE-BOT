@@ -1,8 +1,8 @@
 import sqlite3
 import os
 
-# Define o caminho do banco de dados relativo a este arquivo
-DB_PATH = os.path.join(os.path.dirname(__file__), 'rpg_bot.db')
+# Define o caminho do banco de dados (suporta volume persistente via env var DB_PATH)
+DB_PATH = os.getenv('DB_PATH', os.path.join(os.path.dirname(__file__), 'rpg_bot.db'))
 
 def init_db():
     conn = sqlite3.connect(DB_PATH)
