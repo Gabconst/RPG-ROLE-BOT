@@ -35,6 +35,8 @@ def init_db() -> None:
                 character_class TEXT NOT NULL DEFAULT '',
                 subclass TEXT NOT NULL DEFAULT '',
                 image_url TEXT NOT NULL DEFAULT '',
+                passive_perception INTEGER NOT NULL DEFAULT 10,
+                passive_investigation INTEGER NOT NULL DEFAULT 10,
                 legacy_user_id INTEGER UNIQUE,
                 UNIQUE(owner_id, name)
             )
@@ -82,6 +84,8 @@ def init_db() -> None:
             ('character_class', "TEXT NOT NULL DEFAULT ''"),
             ('subclass', "TEXT NOT NULL DEFAULT ''"),
             ('image_url', "TEXT NOT NULL DEFAULT ''"),
+            ('passive_perception', 'INTEGER NOT NULL DEFAULT 10'),
+            ('passive_investigation', 'INTEGER NOT NULL DEFAULT 10'),
         ):
             if column not in sheet_columns:
                 conn.execute(f'ALTER TABLE character_sheets ADD COLUMN {column} {definition}')
@@ -145,11 +149,13 @@ def _owned_sheet(conn: sqlite3.Connection, user_id: int, sheet_id: int):
 
 
 def get_character(user_id: int) -> Optional[Tuple[Any, ...]]:
-    """Retorna a ficha ativa no formato legado usado pelo motor de rolagem."""
+    """Retorna a ficha ativa no formato usado pelo motor de rolagem."""
     with _connect() as conn:
         row = conn.execute(
-            'SELECT s.owner_id, s.name, s.strength, s.dexterity, s.constitution, '
-            's.intelligence, s.wisdom, s.charisma, s.hp_max, s.hp_current '
+            'SELECT s.sheet_id, s.owner_id, s.name, 1, s.strength, s.dexterity, s.constitution, '
+            's.intelligence, s.wisdom, s.charisma, s.hp_max, s.hp_current, '
+            's.level, s.armor_class, s.initiative, s.character_class, s.subclass, s.image_url, '
+            's.passive_perception, s.passive_investigation '
             'FROM character_sheets s JOIN active_sheets a ON a.sheet_id = s.sheet_id '
             'WHERE a.owner_id = ?', (user_id,),
         ).fetchone()
@@ -163,7 +169,8 @@ def get_active_character(user_id: int):
             'SELECT s.sheet_id, s.owner_id, s.name, 1, s.strength, s.dexterity, '
             's.constitution, s.intelligence, s.wisdom, '
             's.charisma, s.hp_max, s.hp_current, s.level '
-            ', s.armor_class, s.initiative, s.character_class, s.subclass, s.image_url '
+            ', s.armor_class, s.initiative, s.character_class, s.subclass, s.image_url, '
+            's.passive_perception, s.passive_investigation '
             'FROM character_sheets s JOIN active_sheets a ON a.sheet_id = s.sheet_id '
             'WHERE a.owner_id = ?', (user_id,),
         ).fetchone()
@@ -407,7 +414,8 @@ def update_character(user_id: int, field: str, value: Any) -> None:
     """Atualiza um campo permitido na ficha ativa, criando-a se necessário."""
     allowed = {'strength', 'dexterity', 'constitution', 'intelligence', 'wisdom',
                'charisma', 'hp_max', 'hp_current', 'level', 'armor_class',
-               'initiative', 'character_class', 'subclass', 'image_url'}
+               'initiative', 'character_class', 'subclass', 'image_url',
+               'passive_perception', 'passive_investigation'}
     if field not in allowed:
         raise ValueError('Campo de ficha inválido.')
     with _connect() as conn:

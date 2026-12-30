@@ -10,7 +10,7 @@ MAX_EXPRESSION_LENGTH = 500
 
 _TOKEN = re.compile(
     r'\s*(?:(?P<dice>(?P<count>\d*)d(?P<sides>\d+))|'
-    r'(?P<name>[a-z]+)|(?P<number>\d+)|(?P<operator>[+\-*/()]))',
+    r'(?P<name>[a-z._]+)|(?P<number>\d+)|(?P<operator>[+\-*/()]))',
     re.IGNORECASE,
 )
 
@@ -149,6 +149,12 @@ def roll_dice(
                 elif name == 'prof':
                     value = proficiency
                     bonus_details.append(f'PROF {value:+}')
+                elif name == 'percep.pass' and character and len(character) >= 20:
+                    value = character[18]
+                    bonus_details.append(f'PERCEP.PASS {value}')
+                elif name == 'investigacao.pass' and character and len(character) >= 20:
+                    value = character[19]
+                    bonus_details.append(f'INVESTIGACAO.PASS {value}')
                 else:
                     return None, f'Bônus desconhecido: {name}.'
                 calculated.append(str(value))

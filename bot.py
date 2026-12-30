@@ -444,6 +444,10 @@ async def set_attr(ctx, attr: str, *, value: str):
         'ac': 'armor_class',
         'ini': 'initiative',
         'iniciativa': 'initiative',
+        'pp': 'passive_perception',
+        'percep.pass': 'passive_perception',
+        'ip': 'passive_investigation',
+        'investigacao.pass': 'passive_investigation',
     }
 
     attr = attr.lower()
@@ -513,6 +517,8 @@ async def show_sheet(ctx):
     embed.add_field(name="❤️ HP", value=f"{char[11]}/{char[10]}", inline=False)
     embed.add_field(name="🛡️ Classe de Armadura", value=str(char[13]), inline=True)
     embed.add_field(name="🏃 Iniciativa", value=f"{char[14]:+}", inline=True)
+    embed.add_field(name="👁️ Percepção Passiva", value=str(char[18]), inline=True)
+    embed.add_field(name="🔍 Investigação Passiva", value=str(char[19]), inline=True)
     embed.add_field(
         name="🎖️ Nível / Proficiência",
         value=f"Nível {char[12]} · Proficiência {db_manager.get_proficiency_bonus(char[12]):+}",
