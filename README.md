@@ -69,6 +69,7 @@ O prefixo padrão é `apk`.
 | Comando | Descrição | Exemplo |
 | :--- | :--- | :--- |
 | `ficha` / `char` | Cria, lista, seleciona, renomeia ou remove fichas | `apk ficha criar Dustin` |
+| `ficha imagem` | Salva ou remove a imagem da ficha ativa | `apk ficha imagem https://exemplo.com/personagem.jpg` |
 | `status` / `sheet` | Mostra atributos, HP, CA, iniciativa, nível e classe | `apk status` |
 | `set` | Define atributo, HP máximo, CA, iniciativa, classe ou subclasse | `apk set ca 16` |
 | `hp` | Ajusta vida (cura ou dano) | `apk hp -10` |
@@ -90,6 +91,7 @@ apk fichas
 apk ficha usar Dustin Roins
 apk ficha renomear Dustin Roins | Dustin
 apk ficha remover Dustin
+apk ficha imagem https://exemplo.com/dustin.jpg
 apk status
 ```
 

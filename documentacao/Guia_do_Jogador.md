@@ -14,8 +14,13 @@ Os grupos aceitam nomes em português e inglês (`ficha`/`char`).
 | `apk ficha usar <nome>` (`apk char switch`) | Seleciona uma ficha existente. Também aceita `selecionar`. |
 | `apk ficha renomear <nome atual> | <novo nome>` (`apk char rename`) | Renomeia uma ficha. |
 | `apk ficha remover <nome>` (`apk char delete`) | Remove a ficha. Também aceita `excluir`. |
+| `apk ficha imagem <link>` (`apk char image`) | Salva um link público de imagem na ficha ativa. |
+| `apk ficha imagem` | Mostra o link salvo ou a instrução de uso. |
+| `apk ficha imagem remover` | Remove a imagem da ficha ativa. |
 
 Ao remover a ficha ativa, outra ficha existente passa a ser ativa. Se não houver outra, o próximo comando de ficha cria uma ficha padrão.
+
+A imagem precisa ser acessível por um link direto `http://` ou `https://`. Ela aparece como miniatura no embed de `apk status` e `apk sheet`; cada personagem mantém sua própria imagem.
 
 ## Status, atributos e HP
 

@@ -1,5 +1,6 @@
 import os
 import random
+from urllib.parse import urlparse
 import discord
 from discord.ext import commands
 from dotenv import load_dotenv
@@ -83,6 +84,27 @@ async def char_delete(ctx, *, name: str):
         await ctx.send(f'✅ Ficha **{name.strip()}** removida.')
     else:
         await ctx.send('❌ Ficha não encontrada.')
+
+@char_group.command(name='image', aliases=['imagem'])
+async def char_image(ctx, *, image_url: str = ''):
+    char = db_manager.get_active_character(ctx.author.id)
+    image_url = image_url.strip()
+    if not image_url:
+        if char[17]:
+            await ctx.send(f'🖼️ Imagem da ficha **{char[2]}**: {char[17]}')
+        else:
+            await ctx.send('Use `apk ficha imagem <link direto da imagem>` ou `apk ficha imagem remover`.')
+        return
+    if image_url.lower() in {'remover', 'remove'}:
+        db_manager.update_active_character(ctx.author.id, 'image_url', '')
+        await ctx.send(f'✅ Imagem removida da ficha **{char[2]}**.')
+        return
+    parsed = urlparse(image_url)
+    if parsed.scheme not in {'http', 'https'} or not parsed.netloc or len(image_url) > 2048:
+        await ctx.send('❌ Envie um link público de imagem começando com `http://` ou `https://`.')
+        return
+    db_manager.update_active_character(ctx.author.id, 'image_url', image_url)
+    await ctx.send(f'✅ Imagem salva na ficha **{char[2]}**.')
 
 # --- Comandos de Perícias ---
 @bot.group(name='skill', aliases=['pericia', 'perícia', 'pericias', 'perícias'], invoke_without_command=True)
@@ -480,6 +502,8 @@ async def show_sheet(ctx):
 
     embed = discord.Embed(title=f"📜 Ficha: {char[2]}", color=discord.Color.blue())
     embed.description = f"{char[15] or 'Classe não definida'}" + (f" · {char[16]}" if char[16] else '')
+    if char[17]:
+        embed.set_thumbnail(url=char[17])
     embed.add_field(name="💪 FOR", value=f"{char[4]} ({db_manager.get_modifier(char[4]):+})", inline=True)
     embed.add_field(name="🏃 DES", value=f"{char[5]} ({db_manager.get_modifier(char[5]):+})", inline=True)
     embed.add_field(name="🛡️ CON", value=f"{char[6]} ({db_manager.get_modifier(char[6]):+})", inline=True)

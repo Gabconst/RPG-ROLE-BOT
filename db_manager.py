@@ -34,6 +34,7 @@ def init_db() -> None:
                 initiative INTEGER NOT NULL DEFAULT 0,
                 character_class TEXT NOT NULL DEFAULT '',
                 subclass TEXT NOT NULL DEFAULT '',
+                image_url TEXT NOT NULL DEFAULT '',
                 legacy_user_id INTEGER UNIQUE,
                 UNIQUE(owner_id, name)
             )
@@ -80,6 +81,7 @@ def init_db() -> None:
             ('initiative', 'INTEGER NOT NULL DEFAULT 0'),
             ('character_class', "TEXT NOT NULL DEFAULT ''"),
             ('subclass', "TEXT NOT NULL DEFAULT ''"),
+            ('image_url', "TEXT NOT NULL DEFAULT ''"),
         ):
             if column not in sheet_columns:
                 conn.execute(f'ALTER TABLE character_sheets ADD COLUMN {column} {definition}')
@@ -161,7 +163,7 @@ def get_active_character(user_id: int):
             'SELECT s.sheet_id, s.owner_id, s.name, 1, s.strength, s.dexterity, '
             's.constitution, s.intelligence, s.wisdom, '
             's.charisma, s.hp_max, s.hp_current, s.level '
-            ', s.armor_class, s.initiative, s.character_class, s.subclass '
+            ', s.armor_class, s.initiative, s.character_class, s.subclass, s.image_url '
             'FROM character_sheets s JOIN active_sheets a ON a.sheet_id = s.sheet_id '
             'WHERE a.owner_id = ?', (user_id,),
         ).fetchone()
@@ -405,7 +407,7 @@ def update_character(user_id: int, field: str, value: Any) -> None:
     """Atualiza um campo permitido na ficha ativa, criando-a se necessário."""
     allowed = {'strength', 'dexterity', 'constitution', 'intelligence', 'wisdom',
                'charisma', 'hp_max', 'hp_current', 'level', 'armor_class',
-               'initiative', 'character_class', 'subclass'}
+               'initiative', 'character_class', 'subclass', 'image_url'}
     if field not in allowed:
         raise ValueError('Campo de ficha inválido.')
     with _connect() as conn:
