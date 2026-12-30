@@ -12,7 +12,7 @@ O projeto nasceu da necessidade de simplificar as sessões de RPG, permitindo qu
 ## ✨ Funcionalidades
 
 - **🎲 Rolagens Inteligentes:** Suporte para dados (ex: `1d20+5`) e integração automática com atributos da ficha (ex: `d20+for`).
-- **📝 Fichas de Personagem:** Várias fichas por jogador, com seleção da ficha ativa, atributos, HP, perícias e magias de nível 0 a 9.
+- **📝 Fichas de Personagem:** Várias fichas por jogador, com seleção da ficha ativa, status, perícias, magias, itens, talentos e habilidades.
 - **❤️ Gestão de HP:** Controle dinâmico de vida máxima, dano e cura.
 - **📦 Banco de Dados:** Utiliza SQLite para garantir que os dados dos jogadores não sejam perdidos após reinicializações.
 - **🛡️ Segurança:** Configuração via variáveis de ambiente (`.env`).
@@ -68,17 +68,17 @@ O prefixo padrão é `apk`.
 
 | Comando | Descrição | Exemplo |
 | :--- | :--- | :--- |
-| `roll` | Rola dados (suporta atributos) | `apk roll d20+for` ou `apk d20+for` |
-| `adv` | Rola com vantagem, mantendo o maior d20 | `apk adv d20+for` |
-| `set` | Define valor de um atributo | `apk set for 16` |
+| `ficha` / `char` | Cria, lista, seleciona, renomeia ou remove fichas | `apk ficha criar Dustin` |
+| `status` / `sheet` | Mostra atributos, HP, CA, iniciativa, nível e classe | `apk status` |
+| `set` | Define atributo, HP máximo, CA, iniciativa, classe ou subclasse | `apk set ca 16` |
 | `hp` | Ajusta vida (cura ou dano) | `apk hp -10` |
-| `status` / `sheet` | Mostra apenas os status do personagem | `apk status` |
-| `fichas` | Lista suas fichas e mostra qual está ativa | `apk fichas` |
-| `ficha` | Cria, seleciona, renomeia ou remove ficha | `apk ficha criar Dustin` |
-| `pericia` | Gerencia perícias da ficha ativa | `apk pericia adicionar Atletismo 5` |
-| `magia` | Gerencia magias por nível de 0 a 9 | `apk magia adicionar 3 Bola de Fogo` |
-| `itens`, `talentos`, `habilidades` | Consultam listas individuais da ficha ativa | `apk talentos` |
+| `pericia` / `skill` | Lista, cadastra, edita, renomeia, remove ou rola perícias | `apk pericia rolar Atletismo` |
+| `magia` / `spell` | Lista e gerencia magias por nível, com rolagem de dano | `apk magia rolar Bola de Fogo` |
+| `item`, `talento`, `habilidade` | Gerencia cada categoria em uma lista independente | `apk talentos adicionar Atacante Selvagem` |
+| `roll`, `adv` | Rola expressões de dados, com bônus e vantagem | `apk adv d20+for` |
 | `rola-inicial` | Rola sete conjuntos de 4d6, descartando o menor de cada | `apk rola-inicial` |
+
+O [Guia completo de comandos](documentacao/Guia_do_Jogador.md) documenta todos os comandos, aliases, campos aceitos e exemplos.
 
 ### Referência rápida
 

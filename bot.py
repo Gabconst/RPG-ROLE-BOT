@@ -87,7 +87,7 @@ async def char_delete(ctx, *, name: str):
 # --- Comandos de Perícias ---
 @bot.group(name='skill', aliases=['pericia', 'perícia', 'pericias', 'perícias'], invoke_without_command=True)
 async def skill_group(ctx):
-    await ctx.send('Use `apk pericia adicionar <nome> [bônus]`, `apk pericia listar` ou `apk pericia rolar <nome>`.')
+    await skill_list(ctx)
 
 @skill_group.command(name='add', aliases=['adicionar'])
 async def skill_add(ctx, *, details: str):
@@ -177,7 +177,7 @@ async def skill_roll(ctx, *, name: str):
 # --- Comandos de Magias ---
 @bot.group(name='spell', aliases=['magia', 'magias'], invoke_without_command=True)
 async def spell_group(ctx):
-    await ctx.send('Use `apk magia adicionar <nível 0-9> <nome>`, `apk magia remover <nível> <nome>`, `apk magia renomear <nome atual> | <novo nome>`, `apk magia mover <nível atual> <novo nível> <nome>` ou `apk magia listar`.')
+    await spell_list(ctx)
 
 @spell_group.command(name='add', aliases=['adicionar'])
 async def spell_add(ctx, level: int, *, name: str):
