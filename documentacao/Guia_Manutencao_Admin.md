@@ -13,7 +13,7 @@ Não coloque tokens no `fly.toml`, no repositório ou em mensagens de log. O `.e
 
 ## Banco e migração
 
-O SQLite guarda as fichas em `character_sheets`, a seleção ativa em `active_sheets`, perícias em `sheet_skills` e magias em `sheet_spells`. Ao iniciar, `db_manager.init_db()` cria as tabelas novas e copia as fichas da tabela antiga `characters`, preservando atributos e HP e selecionando a ficha migrada. A tabela antiga não é removida.
+O SQLite guarda as fichas em `character_sheets`, a seleção ativa em `active_sheets`, perícias em `sheet_skills`, magias em `sheet_spells` e inventário, talentos e habilidades em tabelas próprias. Ao iniciar, `db_manager.init_db()` cria as tabelas novas e acrescenta CA, iniciativa, classe, subclasse e dano de magia quando necessário. A migração legada preserva atributos e HP e seleciona a ficha migrada. A tabela antiga não é removida.
 
 No Fly.io, mantenha o volume persistente montado em `/data`; não remova o volume `rpg_data`, pois ele contém as fichas dos jogadores.
 

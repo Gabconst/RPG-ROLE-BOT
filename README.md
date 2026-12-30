@@ -72,11 +72,13 @@ O prefixo padrão é `apk`.
 | `adv` | Rola com vantagem, mantendo o maior d20 | `apk adv d20+for` |
 | `set` | Define valor de um atributo | `apk set for 16` |
 | `hp` | Ajusta vida (cura ou dano) | `apk hp -10` |
-| `sheet` | Mostra a ficha completa | `apk sheet` |
+| `status` / `sheet` | Mostra apenas os status do personagem | `apk status` |
 | `fichas` | Lista suas fichas e mostra qual está ativa | `apk fichas` |
 | `ficha` | Cria, seleciona, renomeia ou remove ficha | `apk ficha criar Dustin` |
 | `pericia` | Gerencia perícias da ficha ativa | `apk pericia adicionar Atletismo 5` |
 | `magia` | Gerencia magias por nível de 0 a 9 | `apk magia adicionar 3 Bola de Fogo` |
+| `itens`, `talentos`, `habilidades` | Consultam listas individuais da ficha ativa | `apk talentos` |
+| `rola-inicial` | Rola sete conjuntos de 4d6, descartando o menor de cada | `apk rola-inicial` |
 
 ### Referência rápida
 
@@ -88,7 +90,7 @@ apk fichas
 apk ficha usar Dustin Roins
 apk ficha renomear Dustin Roins | Dustin
 apk ficha remover Dustin
-apk sheet
+apk status
 ```
 
 **Atributos, nível e HP**
@@ -127,7 +129,31 @@ apk magia listar
 apk magia renomear Bola de Fogo | Relâmpago
 apk magia mover 3 4 Relâmpago
 apk magia remover 4 Relâmpago
+apk magia adicionar 3 Bola de Fogo | 8d6
+apk magia rolar Bola de Fogo
+apk magias
 ```
+
+**Status, perícias, itens, talentos e habilidades**
+
+```text
+apk set ca 16
+apk set iniciativa 2
+apk set classe Guerreiro
+apk set subclasse Cavaleiro Arcano
+apk pericia rolar Atletismo
+apk itens adicionar Poção de Cura | 2 unidades
+apk talentos adicionar Atacante Selvagem | Uma descrição da regra
+apk habilidades adicionar Segundo Fôlego | Recupera vigor uma vez por descanso
+apk status
+apk pericias
+apk magias
+apk itens
+apk talentos
+apk habilidades
+```
+
+Cada consulta (`status`, `pericias`, `magias`, `itens`, `talentos` ou `habilidades`) mostra somente sua categoria da ficha ativa. Para guardar descrições, use `Nome | texto`; itens, talentos e habilidades aceitam `adicionar`, `editar`, `remover` e `listar`.
 
 **Rolagens**
 

@@ -30,6 +30,10 @@ def init_db() -> None:
                 hp_max INTEGER NOT NULL DEFAULT 10,
                 hp_current INTEGER NOT NULL DEFAULT 10,
                 level INTEGER NOT NULL DEFAULT 1,
+                armor_class INTEGER NOT NULL DEFAULT 10,
+                initiative INTEGER NOT NULL DEFAULT 0,
+                character_class TEXT NOT NULL DEFAULT '',
+                subclass TEXT NOT NULL DEFAULT '',
                 legacy_user_id INTEGER UNIQUE,
                 UNIQUE(owner_id, name)
             )
@@ -57,6 +61,7 @@ def init_db() -> None:
                 sheet_id INTEGER NOT NULL,
                 level INTEGER NOT NULL CHECK(level BETWEEN 0 AND 9),
                 name TEXT NOT NULL COLLATE NOCASE,
+                damage TEXT NOT NULL DEFAULT '',
                 UNIQUE(sheet_id, name),
                 FOREIGN KEY(sheet_id) REFERENCES character_sheets(sheet_id) ON DELETE CASCADE
             )
@@ -70,6 +75,27 @@ def init_db() -> None:
         sheet_columns = {row[1] for row in conn.execute('PRAGMA table_info(character_sheets)')}
         if 'level' not in sheet_columns:
             conn.execute('ALTER TABLE character_sheets ADD COLUMN level INTEGER NOT NULL DEFAULT 1')
+        for column, definition in (
+            ('armor_class', 'INTEGER NOT NULL DEFAULT 10'),
+            ('initiative', 'INTEGER NOT NULL DEFAULT 0'),
+            ('character_class', "TEXT NOT NULL DEFAULT ''"),
+            ('subclass', "TEXT NOT NULL DEFAULT ''"),
+        ):
+            if column not in sheet_columns:
+                conn.execute(f'ALTER TABLE character_sheets ADD COLUMN {column} {definition}')
+        spell_columns = {row[1] for row in conn.execute('PRAGMA table_info(sheet_spells)')}
+        if 'damage' not in spell_columns:
+            conn.execute("ALTER TABLE sheet_spells ADD COLUMN damage TEXT NOT NULL DEFAULT ''")
+
+        for table in ('sheet_items', 'sheet_talents', 'sheet_abilities'):
+            conn.execute(f'''CREATE TABLE IF NOT EXISTS {table} (
+                entry_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                sheet_id INTEGER NOT NULL,
+                name TEXT NOT NULL COLLATE NOCASE,
+                description TEXT NOT NULL DEFAULT '',
+                UNIQUE(sheet_id, name),
+                FOREIGN KEY(sheet_id) REFERENCES character_sheets(sheet_id) ON DELETE CASCADE
+            )''')
 
         # A tabela antiga continua intacta; legacy_user_id torna a cópia idempotente.
         legacy_exists = conn.execute(
@@ -135,6 +161,7 @@ def get_active_character(user_id: int):
             'SELECT s.sheet_id, s.owner_id, s.name, 1, s.strength, s.dexterity, '
             's.constitution, s.intelligence, s.wisdom, '
             's.charisma, s.hp_max, s.hp_current, s.level '
+            ', s.armor_class, s.initiative, s.character_class, s.subclass '
             'FROM character_sheets s JOIN active_sheets a ON a.sheet_id = s.sheet_id '
             'WHERE a.owner_id = ?', (user_id,),
         ).fetchone()
@@ -208,6 +235,14 @@ def update_skill_bonus(sheet_id: int, name: str, bonus: int) -> bool:
         return cursor.rowcount > 0
 
 
+def get_skill(sheet_id: int, name: str):
+    with _connect() as conn:
+        return conn.execute(
+            'SELECT name, bonus FROM sheet_skills WHERE sheet_id = ? AND name = ?',
+            (sheet_id, name.strip()),
+        ).fetchone()
+
+
 def rename_skill(sheet_id: int, old_name: str, new_name: str) -> bool:
     new_name = new_name.strip()
     if not new_name or len(new_name) > 100:
@@ -226,12 +261,12 @@ def rename_skill(sheet_id: int, old_name: str, new_name: str) -> bool:
 def get_spells(sheet_id: int):
     with _connect() as conn:
         return conn.execute(
-            'SELECT level, name FROM sheet_spells WHERE sheet_id = ? '
+            'SELECT level, name, damage FROM sheet_spells WHERE sheet_id = ? '
             'ORDER BY level, name COLLATE NOCASE', (sheet_id,),
         ).fetchall()
 
 
-def add_spell(sheet_id: int, level: int, name: str) -> bool:
+def add_spell(sheet_id: int, level: int, name: str, damage: str = '') -> bool:
     name = name.strip()
     if not 0 <= level <= 9:
         raise ValueError('O nível da magia deve estar entre 0 e 9.')
@@ -240,12 +275,86 @@ def add_spell(sheet_id: int, level: int, name: str) -> bool:
     with _connect() as conn:
         try:
             conn.execute(
-                'INSERT INTO sheet_spells (sheet_id, level, name) VALUES (?, ?, ?)',
-                (sheet_id, level, name),
+                'INSERT INTO sheet_spells (sheet_id, level, name, damage) VALUES (?, ?, ?, ?)',
+                (sheet_id, level, name, damage.strip()),
             )
             return True
         except sqlite3.IntegrityError:
             return False
+
+
+def get_spell(sheet_id: int, name: str):
+    with _connect() as conn:
+        return conn.execute(
+            'SELECT level, name, damage FROM sheet_spells WHERE sheet_id = ? AND name = ?',
+            (sheet_id, name.strip()),
+        ).fetchone()
+
+
+def set_spell_damage(sheet_id: int, name: str, damage: str) -> bool:
+    with _connect() as conn:
+        cursor = conn.execute(
+            'UPDATE sheet_spells SET damage = ? WHERE sheet_id = ? AND name = ?',
+            (damage.strip(), sheet_id, name.strip()),
+        )
+        return cursor.rowcount > 0
+
+
+_COLLECTION_TABLES = {
+    'item': 'sheet_items',
+    'talent': 'sheet_talents',
+    'ability': 'sheet_abilities',
+}
+
+
+def get_entries(sheet_id: int, collection: str):
+    table = _COLLECTION_TABLES[collection]
+    with _connect() as conn:
+        return conn.execute(
+            f'SELECT name, description FROM {table} WHERE sheet_id = ? ORDER BY name COLLATE NOCASE',
+            (sheet_id,),
+        ).fetchall()
+
+
+def add_entry(sheet_id: int, collection: str, name: str, description: str = '') -> bool:
+    table = _COLLECTION_TABLES[collection]
+    name, description = name.strip(), description.strip()
+    if not name or len(name) > 100:
+        raise ValueError('O nome deve ter entre 1 e 100 caracteres.')
+    if len(description) > 4000:
+        raise ValueError('A descrição pode ter até 4.000 caracteres.')
+    with _connect() as conn:
+        try:
+            conn.execute(
+                f'INSERT INTO {table} (sheet_id, name, description) VALUES (?, ?, ?)',
+                (sheet_id, name, description),
+            )
+            return True
+        except sqlite3.IntegrityError:
+            return False
+
+
+def remove_entry(sheet_id: int, collection: str, name: str) -> bool:
+    table = _COLLECTION_TABLES[collection]
+    with _connect() as conn:
+        cursor = conn.execute(
+            f'DELETE FROM {table} WHERE sheet_id = ? AND name = ?',
+            (sheet_id, name.strip()),
+        )
+        return cursor.rowcount > 0
+
+
+def update_entry(sheet_id: int, collection: str, name: str, description: str) -> bool:
+    table = _COLLECTION_TABLES[collection]
+    description = description.strip()
+    if len(description) > 4000:
+        raise ValueError('A descrição pode ter até 4.000 caracteres.')
+    with _connect() as conn:
+        cursor = conn.execute(
+            f'UPDATE {table} SET description = ? WHERE sheet_id = ? AND name = ?',
+            (description, sheet_id, name.strip()),
+        )
+        return cursor.rowcount > 0
 
 
 def remove_spell(sheet_id: int, level: int, name: str) -> bool:
@@ -295,7 +404,8 @@ def move_spell(sheet_id: int, old_level: int, new_level: int, name: str) -> bool
 def update_character(user_id: int, field: str, value: Any) -> None:
     """Atualiza um campo permitido na ficha ativa, criando-a se necessário."""
     allowed = {'strength', 'dexterity', 'constitution', 'intelligence', 'wisdom',
-               'charisma', 'hp_max', 'hp_current', 'level'}
+               'charisma', 'hp_max', 'hp_current', 'level', 'armor_class',
+               'initiative', 'character_class', 'subclass'}
     if field not in allowed:
         raise ValueError('Campo de ficha inválido.')
     with _connect() as conn:

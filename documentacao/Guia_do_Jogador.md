@@ -9,7 +9,8 @@ O prefixo dos comandos é `apk`. As fichas, perícias e magias ficam salvas e s�
 - `apk ficha usar <nome>` — troca a ficha ativa. Também funciona com `apk char switch <nome>`.
 - `apk ficha renomear <nome atual> | <novo nome>` — renomeia uma ficha.
 - `apk ficha remover <nome>` — remove uma ficha.
-- `apk sheet` — mostra atributos, HP, perícias e magias da ficha ativa.
+- `apk sheet` — alias de `apk status`; mostra somente os status básicos.
+- `apk status` — mostra apenas atributos, HP, CA, iniciativa, nível, classe e subclasse.
 
 Os comandos antigos `apk set`, `apk hp`, `apk roll` e a rolagem direta continuam usando a ficha ativa.
 
@@ -18,6 +19,9 @@ Os comandos antigos `apk set`, `apk hp`, `apk roll` e a rolagem direta continuam
 - `apk set for 16` — define FOR. Atributos aceitos: `for`, `des`, `con`, `int`, `sab`, `car`.
 - `apk set level 5` — define o nível do personagem (1 a 20). `apk set lvl 5` também funciona.
 - `apk set hp 40` — define HP máximo e HP atual.
+- `apk set ca 16` — define a Classe de Armadura.
+- `apk set iniciativa 2` — define o bônus de iniciativa.
+- `apk set classe Guerreiro` e `apk set subclasse Cavaleiro Arcano` — definem classe e subclasse.
 - `apk hp -10` — recebe 10 de dano.
 - `apk hp 5` — recupera 5 de HP.
 
@@ -39,6 +43,8 @@ As perícias pertencem à ficha ativa. O bônus é opcional e começa em zero.
 - `apk pericia adicionar Furtividade 5`
 - `apk pericia editar Furtividade 7` — altera o bônus de uma perícia já cadastrada.
 - `apk pericia listar` (ou `apk pericia`)
+- `apk pericia rolar Atletismo` — rola 1d20 e soma o bônus salvo para a perícia.
+- `apk pericias` — alias curto para listar perícias.
 - `apk pericia remover Atletismo`
 - `apk pericia renomear Atletismo | Escalada`
 
@@ -50,12 +56,30 @@ Informe o nível de 0 a 9 ao adicionar a magia. As magias aparecem agrupadas por
 
 - `apk magia adicionar 0 Luz`
 - `apk magia adicionar 3 Bola de Fogo`
+- `apk magia adicionar 3 Bola de Fogo | 8d6` — registra a expressão de dano junto da magia.
+- `apk magia rolar Bola de Fogo` — rola o dano salvo.
+- `apk magia dano Bola de Fogo | 8d6` — define ou troca o dano depois de cadastrar a magia.
 - `apk magia listar` (ou `apk magia`)
+- `apk magias` — alias curto para listar magias.
 - `apk magia remover 3 Bola de Fogo`
 - `apk magia renomear Bola de Fogo | Relâmpago`
 - `apk magia mover 3 4 Bola de Fogo` — altera o nível registrado.
 
 Também são aceitos os nomes em inglês `spell`, `add`, `list`, `remove`, `rename` e `move`.
+
+## Itens, talentos e habilidades
+
+Cada categoria tem sua própria consulta e pertence à ficha ativa. Para guardar uma descrição, separe o nome do texto com `|`.
+
+- `apk itens adicionar Poção de Cura | 2 unidades` / `apk itens` / `apk itens remover Poção de Cura`
+- `apk talentos adicionar Atacante Selvagem | descrição` / `apk talentos` / `apk talentos remover Atacante Selvagem`
+- `apk habilidades adicionar Segundo Fôlego | descrição` / `apk habilidades` / `apk habilidades remover Segundo Fôlego`
+
+Use `apk item editar <nome> | <nova descrição>`, `apk talento editar ...` ou `apk habilidade editar ...` para atualizar os textos.
+
+## Rolagem inicial de atributos
+
+- `apk rola-inicial` — gera sete resultados; cada um usa 4d6 e descarta o menor dado. Distribua os sete totais nos atributos de acordo com as regras da mesa.
 
 ## Rolagens
 
